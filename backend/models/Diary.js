@@ -1,44 +1,44 @@
 const mongoose = require('mongoose');
 
-
+ 
 
 const diarySchema = new mongoose.Schema({
 
- title: {
+ 
 
-type: String,
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
 
- required: true
+ 
 
- },
+    title: {
+        type: String,
+        required: true
+    },
 
+ 
 
+    content: {
+        type: String,
+        required: true
+    },
 
- content: {
+ 
 
-type: String,
+    mood: {
+        type: String,
+        default: 'Happy'
+    }
 
- required: true
-
- },
-
-
-
- mood: {
-
-type: String,
-
-default: 'Happy'
-
- }
-
-
+ 
 
 }, {
-
- timestamps: true
-
+    timestamps: true
 });
 
+ 
 
 module.exports = mongoose.model('Diary', diarySchema);
