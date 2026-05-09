@@ -1,168 +1,158 @@
 const Diary = require('../models/Diary');
 
- 
 
- 
-
-// CREATE
+// UPDATE CREATE
 const createDiary = async (req, res) => {
-    try {
 
- 
+    try {
 
-        const diary = await Diary.create(req.body);
+        const diary = await Diary.create({
 
- 
+            user: req.user._id,
 
-        res.status(201).json(diary);
+            title: req.body.title,
 
- 
+            content: req.body.content,
 
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+            mood: req.body.mood
+        });
+
+        res.status(201).json(diary);
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
-
- 
-
- 
 
 // READ ALL
 const getDiaries = async (req, res) => {
-    try {
 
- 
+    try {
 
-        const diaries = await Diary.find();
+        const diaries = await Diary.find({
 
- 
+            user: req.user._id
 
-        res.json(diaries);
+        }).sort({ createdAt: -1 });
 
- 
+        res.json(diaries);
 
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
-
- 
-
- 
 
 // READ SINGLE
 const getDiaryById = async (req, res) => {
-    try {
+    try {
 
- 
+        const diary = await Diary.findById(req.params.id);
 
-        const diary = await Diary.findById(req.params.id);
+        if (!diary) {
+            return res.status(404).json({
+                message: 'Diary not found'
+            });
+        }
 
- 
+        res.json(diary);
 
-        if (!diary) {
-            return res.status(404).json({
-                message: 'Diary not found'
-            });
-        }
-
- 
-
-        res.json(diary);
-
- 
-
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
 
- 
-
- 
 
 // UPDATE
 const updateDiary = async (req, res) => {
-    try {
 
- 
+    try {
 
-        const diary = await Diary.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true }
-        );
+        const diary = await Diary.findById(req.params.id);
 
- 
+        if (!diary) {
 
-        if (!diary) {
-            return res.status(404).json({
-                message: 'Diary not found'
-            });
-        }
+            return res.status(404).json({
+                message: 'Diary not found'
+            });
+        }
 
- 
+        // CHECK OWNER
+        if (
+            diary.user.toString() !==
+            req.user._id.toString()
+        ) {
 
-        res.json(diary);
+            return res.status(401).json({
+                message: 'Not authorized'
+            });
+        }
 
- 
+        diary.title = req.body.title;
+        diary.content = req.body.content;
+        diary.mood = req.body.mood;
 
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+        const updatedDiary = await diary.save();
+
+        res.json(updatedDiary);
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
-
- 
-
- 
-
 // DELETE
 const deleteDiary = async (req, res) => {
-    try {
 
- 
+    try {
 
-        const diary = await Diary.findByIdAndDelete(req.params.id);
+        const diary = await Diary.findById(req.params.id);
 
- 
+        if (!diary) {
 
-        if (!diary) {
-            return res.status(404).json({
-                message: 'Diary not found'
-            });
-        }
+            return res.status(404).json({
+                message: 'Diary not found'
+            });
+        }
 
- 
+        // CHECK OWNER
+        if (
+            diary.user.toString() !==
+            req.user._id.toString()
+        ) {
 
-        res.json({
-            message: 'Diary deleted successfully'
-        });
+            return res.status(401).json({
+                message: 'Not authorized'
+            });
+        }
 
- 
+        await diary.deleteOne();
 
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+        res.json({
+            message: 'Diary deleted'
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
 
- 
-
- 
-
 module.exports = {
-    createDiary,
-    getDiaries,
-    getDiaryById,
-    updateDiary,
-    deleteDiary
+    createDiary,
+    getDiaries,
+    getDiaryById,
+    updateDiary,
+    deleteDiary
 };
